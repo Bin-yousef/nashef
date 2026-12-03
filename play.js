@@ -201,7 +201,10 @@ function tickTimer(){
   if(i>=tmr.seg.length){ closeTimer(true); return; }
   const [ph, len]=tmr.seg[i], left=acc+len-el;
   if(i!==tmr.idx){ if(tmr.idx>=0){ beepCx(ph==="r"||ph==="h" ? 2 : 1); } tmr.idx=i;
-    const box=document.getElementById("cxt"); box.dataset.ph=ph; document.getElementById("cxt-phase").textContent=segLabel(tmr.seg[i]); }
+    const box=document.getElementById("cxt"); box.dataset.ph=ph; document.getElementById("cxt-phase").textContent=segLabel(tmr.seg[i]);
+    const im=document.getElementById("cxt-img"), cue=document.getElementById("cxt-cue"), sg=tmr.seg[i];
+    if(sg[3]){ im.src=sg[3]; im.alt=segLabel(sg); im.hidden=false; } else { im.hidden=true; im.removeAttribute("src"); }
+    cue.textContent=sg[4]||""; box.classList.toggle("has-img", !!sg[3]); }
   document.getElementById("cxt-time").textContent=mmss(Math.ceil(left));
   const nx=tmr.seg[i+1]; document.getElementById("cxt-next").textContent = nx ? `بعدها: ${segLabel(nx)} (${durText(nx[1])})` : (tmr.kind==="wu" ? "بعدها: المجموعات التمهيدية" : "بعدها: خلصت الجلسة");
   document.getElementById("cxt-bar").style.width=(el/tmr.total*100)+"%";

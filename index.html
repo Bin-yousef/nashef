@@ -432,15 +432,23 @@ html{background:var(--bg)}
 .cx-alts{display:flex;flex-direction:column;gap:8px}
 .cx-rate{display:flex;gap:8px}.cx-rate button{flex:1}
 .cx-rest{align-self:flex-start}
-.wu-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;counter-reset:wu}
-.wu-steps>li{background:var(--fill-2);border-radius:14px;padding:12px 12px 12px 12px;display:flex;flex-direction:column;gap:6px;counter-increment:wu}
-.wu-steps>li h3{font-size:16px;line-height:22px}
-.wu-steps>li h3::before{content:counter(wu,arabic-indic) ". ";color:var(--accent)}
-.wu-steps .muted{font-size:14px;line-height:20px}
-.wu-moves{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.wu-moves li{display:flex;flex-direction:column;gap:2px;border-top:.5px solid var(--sep);padding-top:8px}
-.wu-moves li:first-child{border-top:0;padding-top:0}
-.wu-moves b{font-size:15px;font-weight:600}
+.wu-bar{height:4px;margin-top:-4px}
+.wu-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.wu-item{background:var(--fill-2);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.wu-row{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:flex-start;padding:12px;cursor:pointer;width:100%;-webkit-tap-highlight-color:transparent}
+.wu-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:14px}
+.wu-chk{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--ink-3);display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--ink-2);font-family:var(--font-num);transition:background .2s,border-color .2s}
+.wu-item.on .wu-chk{background:var(--accent);border-color:var(--accent);color:#fff;font-size:16px}
+.wu-txt{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.wu-txt b{font-size:15px;font-weight:600;line-height:20px}
+.wu-item.on .wu-txt b{text-decoration:line-through;text-decoration-color:var(--ink-3);color:var(--ink-2)}
+.wu-item.on .wu-img{opacity:.5}
+.wu-img{display:block;width:100%;height:auto;aspect-ratio:804/300;object-fit:cover;background:var(--fill);transition:opacity .2s}
+.cxt-img{width:100%;max-width:440px;aspect-ratio:804/300;object-fit:cover;border-radius:14px}
+.cxt-img[hidden]{display:none}
+.cxt-cue{max-width:440px}
+.cxt.has-img .cxt-time{font-size:64px}
+.cxt.has-img .cxt-phase{font-size:22px;line-height:30px}
 #wu-why{align-self:flex-start}
 .wu-why{display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:21px;color:var(--ink-2)}
 .wu-why a{color:var(--accent)}
@@ -736,7 +744,9 @@ body.restore .backup{order:-1}
   </div>
   <div class="cxt-body">
     <p class="caption" id="cxt-title"></p>
+    <img class="cxt-img" id="cxt-img" alt="" hidden>
     <div class="cxt-phase" id="cxt-phase"></div>
+    <p class="footnote cxt-cue" id="cxt-cue"></p>
     <div class="cxt-time num" id="cxt-time" role="timer"></div>
     <p class="muted" id="cxt-next"></p>
     <p class="footnote">المؤقت يمشي بالساعة، فلو قفلت الشاشة يبقى صحيح. التنبيه الصوتي يشتغل والتطبيق مفتوح بس.</p>
