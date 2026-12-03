@@ -27,7 +27,7 @@
       <button class="fc-ok" data-fdone="${i}" aria-label="تمت المجموعة ${i + 1}">${CHECK}</button></div>`).join("");
     body.innerHTML = `<div class="caption">تمرين ${AR(idx + 1)} من ${AR(ex.length)}</div>${shot(id, slot)}
       <div class="row between"><h2>${esc(name)}</h2><span class="pill">${AR(n)} × ${AR(reps)}</span></div>
-      <p class="muted">${esc(nextHint(last, reps, info))}</p>
+      <p class="muted">${esc(nextHint(last, reps, info))}</p>${typeof rampHtml === "function" ? rampHtml(id, slot) : ""}
       <div class="fc-sets">${rows}</div>
       <ul class="fc-cues">${info.cue.map(c => `<li>${esc(c)}</li>`).join("")}</ul>`;
     document.getElementById("fc-prev").disabled = idx === 0;

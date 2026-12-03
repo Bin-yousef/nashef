@@ -177,14 +177,23 @@ function beepCx(n){
 }
 function openTimer(){
   const cx=S.wo && S.wo.cx; if(!cx || !cx.seg) return;
+  startTimer({title:cx.title, seg:cx.seg, kind:"cx", doneLabel:"خلصت الجلسة"});
+}
+/* seg: [[phase, seconds, optional label]] */
+function startTimer(o){
+  if(tmr) closeTimer(false);
   beepCx(0);
-  tmr={seg:cx.seg, total:cx.seg.reduce((a,s)=>a+s[1],0), start:Date.now(), paused:0, pausedAt:0, idx:-1, lock:null};
+  tmr={seg:o.seg, kind:o.kind, total:o.seg.reduce((a,s)=>a+s[1],0), start:Date.now(), paused:0, pausedAt:0, idx:-1, lock:null};
   const el=document.getElementById("cxt"); el.hidden=false; document.body.style.overflow="hidden";
-  document.getElementById("cxt-title").textContent=cx.title;
+  el.setAttribute("aria-label", o.title);
+  document.getElementById("cxt-title").textContent=o.title;
+  document.getElementById("cxt-done").textContent=o.doneLabel||"خلصت الجلسة";
+  document.getElementById("cxt-pause").textContent="إيقاف مؤقت";
   try{ if("wakeLock" in navigator) navigator.wakeLock.request("screen").then(l=>{ if(tmr) tmr.lock=l; }).catch(()=>{}); }catch(e){}
   tmr.iv=setInterval(tickTimer, 250); tickTimer();
   document.getElementById("cxt-close").focus();
 }
+const segLabel = s => s[2] || PHASE[s[0]] || "";
 function tickTimer(){
   if(!tmr) return;
   const now=tmr.pausedAt||Date.now(), el=Math.min(tmr.total, (now-tmr.start-tmr.paused)/1000);
@@ -192,16 +201,19 @@ function tickTimer(){
   if(i>=tmr.seg.length){ closeTimer(true); return; }
   const [ph, len]=tmr.seg[i], left=acc+len-el;
   if(i!==tmr.idx){ if(tmr.idx>=0){ beepCx(ph==="r"||ph==="h" ? 2 : 1); } tmr.idx=i;
-    const box=document.getElementById("cxt"); box.dataset.ph=ph; document.getElementById("cxt-phase").textContent=PHASE[ph]; }
+    const box=document.getElementById("cxt"); box.dataset.ph=ph; document.getElementById("cxt-phase").textContent=segLabel(tmr.seg[i]); }
   document.getElementById("cxt-time").textContent=mmss(Math.ceil(left));
-  const nx=tmr.seg[i+1]; document.getElementById("cxt-next").textContent = nx ? `بعدها: ${PHASE[nx[0]]} ${durText(nx[1])}` : "بعدها: خلصت الجلسة";
+  const nx=tmr.seg[i+1]; document.getElementById("cxt-next").textContent = nx ? `بعدها: ${segLabel(nx)} (${durText(nx[1])})` : (tmr.kind==="wu" ? "بعدها: المجموعات التمهيدية" : "بعدها: خلصت الجلسة");
   document.getElementById("cxt-bar").style.width=(el/tmr.total*100)+"%";
   document.getElementById("cxt-left").textContent=`باقي ${mmss(Math.ceil(tmr.total-el))}`;
 }
 function closeTimer(finished){
   if(!tmr) return; clearInterval(tmr.iv); try{ if(tmr.lock) tmr.lock.release(); }catch(e){}
-  tmr=null; document.getElementById("cxt").hidden=true; document.body.style.overflow="";
-  if(finished){ beepCx(3); cxRate=true; renderCardio(); toast("خلصت الجلسة! قيّمها تحت"); document.getElementById("cx-card").scrollIntoView({block:"center"}); }
+  const kind=tmr.kind; tmr=null; document.getElementById("cxt").hidden=true; document.body.style.overflow="";
+  if(!finished) return;
+  beepCx(3);
+  if(kind==="wu"){ if(typeof warmFinished==="function") warmFinished(); return; }
+  cxRate=true; renderCardio(); toast("خلصت الجلسة! قيّمها تحت"); document.getElementById("cx-card").scrollIntoView({block:"center"});
 }
 document.getElementById("cxt-close").addEventListener("click", () => closeTimer(false));
 document.getElementById("cxt-done").addEventListener("click", () => closeTimer(true));

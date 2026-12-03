@@ -679,6 +679,7 @@ function renderTrain(force){
           <div class="ex-title"><h3>${esc(name)}</h3><div class="footnote">${esc(SLOTS[slot].m)}</div>${id!==mainId?`<div class="footnote swap">بديل عن: ${esc(LIB[mainId].n)}</div>`:""}</div>
           <span class="pill">${AR(n)} × ${AR(reps)}</span></div>
         <div class="muted">${esc(nextHint(last, reps, info))}</div>
+        ${typeof rampHtml==="function" ? rampHtml(id, slot) : ""}
         <div class="sets">${rows}</div>
         <div class="actions"><button class="ghost" data-how="${id}" aria-expanded="${open}">الشرح والصورة</button><button class="ghost" data-alts="${slot}">البدائل</button></div>
         <div class="how"${open?"":" hidden"}>${shot(id,slot)}
@@ -692,6 +693,7 @@ function renderTrain(force){
   if(document.activeElement!==ca) ca.value = (S.wo && S.wo.cardio) ?? "";
   if(document.activeElement!==stp) stp.value = (S.wo && S.wo.steps) ?? "";
   if(typeof renderCardio==="function") renderCardio();
+  if(typeof renderWarm==="function") renderWarm();
 }
 
 /* ---------- alternatives sheet ---------- */
